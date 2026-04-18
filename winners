@@ -1,0 +1,171 @@
+pip install pandas numpy matplotlib scikit-learn seaborn
+
+1-KNN 
+
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+
+X,y=load_digits(return_X_y=True)
+xtr,xt,ytr,yt=train_test_split(X,y,test_size=0.2)
+print(KNeighborsClassifier(3).fit(xtr,ytr).score(xt,yt))
+
+2- Decision Tree
+
+import pandas as pd
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.model_selection import train_test_split
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("PlayTennis.csv").dropna()
+df = pd.get_dummies(df, drop_first=True)
+
+X,y = df.iloc[:,:-1], df.iloc[:,-1]
+Xtr,Xte,Ytr,Yte = train_test_split(X,y,test_size=0.3,random_state=1)
+
+model = DecisionTreeClassifier().fit(Xtr,Ytr)
+
+plt.figure(figsize=(8,6))
+plot_tree(model, filled=True)
+plt.show()
+
+3-Naive Bayes
+
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.metrics import confusion_matrix
+from sklearn.feature_extraction.text import TfidfVectorizer
+import matplotlib.pyplot as plt
+from wordcloud import WordCloud
+
+df = pd.read_csv("IMDB Dataset.csv").dropna().head(2000)
+
+tfidf = TfidfVectorizer(stop_words='english',max_features=3000)
+X = tfidf.fit_transform(df.iloc[:,0])
+y = df.iloc[:,1]
+
+Xtr,Xte,Ytr,Yte = train_test_split(X,y,test_size=0.3,random_state=1)
+
+model = MultinomialNB().fit(Xtr,Ytr)
+pred = model.predict(Xte)
+
+from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay
+import matplotlib.pyplot as plt
+
+cm = confusion_matrix(Yte, pred)
+ConfusionMatrixDisplay(cm).plot()
+plt.show()
+
+
+# Bar plot
+df.iloc[:,1].value_counts().plot(kind="bar")
+plt.show()
+
+# WordCloud
+wc = WordCloud().generate(" ".join(df.iloc[:,0]))
+plt.imshow(wc); plt.axis("off"); plt.show()
+
+4-Linear Regression   import pandas as pd
+from sklearn.linear_model import LinearRegression
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("Housing.csv").dropna()
+df = pd.get_dummies(df, drop_first=True)
+
+X,y = df.iloc[:,:-1], df.iloc[:,-1]
+
+model = LinearRegression().fit(X,y)
+pred = model.predict(X)
+
+plt.scatter(y,pred)
+plt.xlabel("Actual"); plt.ylabel("Predicted")
+plt.show()
+
+5- Logistic Regression
+
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("creditcard.csv").dropna().head(5000)
+
+X,y = df.iloc[:,:-1], df.iloc[:,-1]
+
+Xtr,Xte,Ytr,Yte = train_test_split(X,y,test_size=0.3,random_state=1)
+
+model = LogisticRegression(max_iter=1000).fit(Xtr,Ytr)
+pred = model.predict(Xte)
+
+# Histogram of predictions
+plt.hist(pred)
+plt.title("Prediction Distribution")
+plt.show()
+
+6- SVM
+
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.svm import SVC
+from sklearn.metrics import confusion_matrix
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.decomposition import PCA
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("emails.csv").dropna().head(2000)
+
+tfidf = TfidfVectorizer(stop_words='english',max_features=3000)
+X = tfidf.fit_transform(df.iloc[:,0]).toarray()
+y = df.iloc[:,1]
+
+Xtr,Xte,Ytr,Yte = train_test_split(X,y,test_size=0.3,random_state=1)
+
+pred = SVC().fit(Xtr,Ytr).predict(Xte)
+
+from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay
+import matplotlib.pyplot as plt
+
+cm = confusion_matrix(Yte, pred)
+ConfusionMatrixDisplay(cm).plot()
+plt.show()
+
+
+# Bar plot
+pd.Series(y).value_counts().plot(kind="bar")
+plt.show()
+
+# Scatter (PCA)
+X2 = PCA(n_components=2).fit_transform(X)
+plt.scatter(X2[:,0],X2[:,1],c=y)
+plt.show()
+
+7- K Means
+
+import pandas as pd
+from sklearn.cluster import KMeans
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("Mall_Customers.csv").dropna()
+df.columns = df.columns.str.replace(" ","_")
+
+X = df.iloc[:,[3,4]]
+
+# Line plot (Elbow)
+wcss=[]
+for i in range(1,11):
+    wcss.append(KMeans(n_clusters=i,n_init=10).fit(X).inertia_)
+
+plt.plot(range(1,11),wcss)
+plt.xlabel("K"); plt.ylabel("WCSS")
+plt.show()
+
+# Scatter (clusters)
+kmeans = KMeans(n_clusters=5,n_init=10)
+y = kmeans.fit_predict(X)
+
+plt.scatter(X.iloc[:,0],X.iloc[:,1],c=y)
+plt.scatter(kmeans.cluster_centers_[:,0],kmeans.cluster_centers_[:,1],s=200)
+plt.show()
+
+
